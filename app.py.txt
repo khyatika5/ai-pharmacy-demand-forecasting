@@ -1,0 +1,165 @@
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+
+# ------------------------------------------------
+# PAGE SETTINGS
+# ------------------------------------------------
+
+st.set_page_config(
+    page_title="PharmaPredict AI",
+    page_icon="💊",
+    layout="wide"
+)
+
+
+
+st.title("💊 AI-Based Pharmacy Demand Forecasting System")
+
+st.write("Predict pharmaceutical sales using Machine Learning.")
+
+
+
+df = pd.read_csv(
+    "https://raw.githubusercontent.com/selva86/datasets/master/a10.csv"
+)
+
+
+
+df.dropna(inplace=True)
+
+df.drop_duplicates(inplace=True)
+
+
+
+df['date'] = pd.to_datetime(df['date'])
+
+
+
+df['month'] = df['date'].dt.month
+
+df['year'] = df['date'].dt.year
+
+
+
+st.subheader("Dataset Preview")
+
+st.write(df.head())
+
+
+st.subheader("📈 Pharmaceutical Sales Trend")
+
+fig, ax = plt.subplots(figsize=(12,5))
+
+ax.plot(
+    df['date'],
+    df['value']
+)
+
+plt.xlabel("Date")
+
+plt.ylabel("Sales")
+
+plt.title("Sales Trend")
+
+st.pyplot(fig)
+
+
+
+
+st.subheader("📊 Monthly Average Sales")
+
+monthly_sales = df.groupby('month')['value'].mean()
+
+fig2, ax2 = plt.subplots(figsize=(10,5))
+
+monthly_sales.plot(
+    kind='bar',
+    ax=ax2
+)
+
+plt.title("Average Monthly Sales")
+
+st.pyplot(fig2)
+
+
+
+st.subheader("🤖 AI Forecasting")
+
+X = df[['month', 'year']]
+
+y = df['value']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+model = LinearRegression()
+
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+
+
+
+error = mean_absolute_error(
+    y_test,
+    predictions
+)
+
+st.write("Model Error:", round(error, 2))
+
+
+
+st.subheader("📉 Actual vs Predicted")
+
+fig3, ax3 = plt.subplots(figsize=(12,5))
+
+ax3.plot(
+    y_test.values[:50],
+    label='Actual'
+)
+
+ax3.plot(
+    predictions[:50],
+    label='Predicted'
+)
+
+plt.legend()
+
+st.pyplot(fig3)
+
+
+
+st.subheader("🔮 Future Sales Prediction")
+
+future_month = st.slider(
+    "Select Month",
+    1,
+    12,
+    6
+)
+
+future_year = st.slider(
+    "Select Year",
+    2025,
+    2035,
+    2027
+)
+
+future_prediction = model.predict(
+    [[future_month, future_year]]
+)
+
+st.success(
+    f"Predicted Sales: {future_prediction[0]:.2f}"
+)
+
+
+st.success("Project Executed Successfully!")
